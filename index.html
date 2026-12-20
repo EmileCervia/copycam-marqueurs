@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>CopyCam Marqueurs</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <style>[hidden] { display: none !important; }</style>
-<link rel="stylesheet" href="style.css?v=proto-3">
+<link rel="stylesheet" href="style.css?v=proto-4">
 </head>
 <body>
 <header>
@@ -27,7 +28,9 @@
 <main>
   <!-- Marqueurs -->
   <section id="marqueurs" class="onglet actif">
+    <div id="cameras" class="puces" hidden></div>
     <div id="boutons" class="boutons"></div>
+    <p class="aide">Appui court : marqueur. Appui long : plage, jusqu'au relâcher.</p>
     <div class="ligne">
       <input id="note" type="text" placeholder="Note du dernier marqueur">
       <button id="noter">OK</button>
@@ -37,14 +40,35 @@
 
   <!-- Synchro -->
   <section id="synchro" class="onglet">
-    <p class="aide">Vise l'afficheur de TC de la caméra, appuie sur <b>Figer</b>, puis tape le TC
-      que tu lis sur l'image figée.</p>
     <div class="video">
       <video id="video" playsinline muted></video>
       <canvas id="fige" hidden></canvas>
+      <canvas id="zone" class="zone"></canvas>
     </div>
     <div class="ligne">
       <button id="camera">Ouvrir la caméra</button>
+      <button id="definir-zone" disabled>Zone du TC</button>
+    </div>
+
+    <h3>Lecture automatique</h3>
+    <p class="aide">Vise l'afficheur de TC de la caméra, trace une fois la zone autour des
+      chiffres (<b>Zone du TC</b>), puis lance la lecture : 3 s, téléphone immobile.</p>
+    <div class="ligne">
+      <button id="lire-auto" disabled>Lire le TC automatiquement</button>
+    </div>
+    <p id="auto-etat" class="aide"></p>
+    <div id="auto-resultat" class="resultat" hidden>
+      <canvas id="auto-apercu"></canvas>
+      <p id="auto-brut" class="aide"></p>
+      <p id="auto-texte"></p>
+      <div class="ligne">
+        <button id="auto-valider">Valider</button>
+        <button id="auto-annuler">Annuler</button>
+      </div>
+    </div>
+
+    <h3>Photo + saisie</h3>
+    <div class="ligne">
       <button id="figer" disabled>Figer</button>
     </div>
     <div class="ligne">
@@ -52,10 +76,21 @@
              autocomplete="off">
       <button id="valider" disabled>Valider</button>
     </div>
-    <hr>
+
+    <h3>LTC au micro</h3>
+    <p class="aide">Branche le générateur LTC (Tentacle…) sur l'entrée micro, ou approche-le du
+      téléphone.</p>
+    <div class="ligne">
+      <button id="micro">Écouter le micro</button>
+      <button id="micro-valider" disabled>Valider</button>
+    </div>
+    <p id="micro-etat" class="aide"></p>
+
+    <h3>Heure du jour</h3>
     <div class="ligne">
       <button id="heure-du-jour">Caméra en heure du jour</button>
     </div>
+
     <h3>Points de synchro</h3>
     <ol id="syncs" class="liste"></ol>
   </section>
@@ -69,15 +104,11 @@
     </label>
     <div class="ligne">
       <button id="envoyer">Envoyer au PC</button>
-      <button id="envoyer-formulaire">Envoyer (formulaire)</button>
     </div>
     <div class="ligne">
       <button id="exporter">Exporter le fichier</button>
       <button id="partager">Partager…</button>
     </div>
-    <form id="formulaire" method="post" hidden>
-      <input type="hidden" name="donnees" id="donnees">
-    </form>
     <hr>
     <div class="ligne">
       <button id="effacer" class="danger">Nouvelle session (efface tout)</button>
@@ -86,14 +117,14 @@
 
   <!-- Réglages -->
   <section id="reglages" class="onglet">
-    <label>Caméra
-      <input id="r-camera" type="text" value="A">
+    <label>Caméras (séparées par des virgules, ex. « A, B »)
+      <input id="r-cameras" type="text">
     </label>
     <label>Cadence
       <select id="r-fps">
         <option value="23.976">23,976</option>
         <option value="24">24</option>
-        <option value="25" selected>25</option>
+        <option value="25">25</option>
         <option value="29.97">29,97 (non drop)</option>
         <option value="30">30</option>
         <option value="50">50</option>
@@ -101,11 +132,11 @@
         <option value="60">60</option>
       </select>
     </label>
-    <label>Boutons (séparés par des virgules)
+    <label>Boutons (séparés par des virgules, 6 au plus)
       <input id="r-boutons" type="text">
     </label>
-    <label>Latence de la caméra du téléphone (ms)
-      <input id="r-latence" type="number" step="10" value="0">
+    <label>Latence de la caméra ou du micro du téléphone (ms)
+      <input id="r-latence" type="number" step="10">
     </label>
     <label class="case"><input id="r-mesure" type="checkbox"> Mode mesure : l'écran flashe le
       TC à chaque marqueur (à filmer par la caméra)</label>
@@ -114,7 +145,12 @@
 </main>
 
 <div id="flash" class="flash" hidden></div>
-<script src="tc.js?v=proto-3"></script>
-<script src="app.js?v=proto-3"></script>
+<script src="tc.js?v=proto-4"></script>
+<script src="ltc.js?v=proto-4"></script>
+<script src="lecture.js?v=proto-4"></script>
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="app.js?v=proto-4"></script>
+<script src="synchro.js?v=proto-4"></script>
+<script src="micro.js?v=proto-4"></script>
 </body>
 </html>

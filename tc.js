@@ -75,6 +75,54 @@ function ecart(ancienne, nouvelle) {
   return modulo(diff + d / 2, d) - d / 2;
 }
 
+// LTC : chaque image décodée donne { t, frames } (début de l'image sur l'horloge du téléphone).
+// On prend la médiane des décalages, insensible à quelques images mal datées.
+function ancreLtc(points, base, rate) {
+  if (!points.length) return null;
+  const d = jour(base);
+  const ref = points[points.length - 1];
+  const decalages = points.map((p) => {
+    // décalage ramené près de celui de la dernière image (passage de minuit)
+    const brut = p.frames - ref.frames - ((p.t - ref.t) / 1000) * rate;
+    return modulo(brut + d / 2, d) - d / 2;
+  }).sort((a, b) => a - b);
+  const milieu = decalages[Math.floor(decalages.length / 2)];
+  const ecarts = decalages.map((x) => Math.abs(x - milieu)).sort((a, b) => a - b);
+  const dispersion = ecarts[Math.floor(ecarts.length / 2)]; // écart médian, en images
+  return {
+    t: ref.t, frames: modulo(ref.frames + milieu, d), base, rate, source: "ltc",
+    images: points.length, dispersion_ms: (dispersion / rate) * 1000,
+  };
+}
+
+// Au-delà, deux synchros successives ne mesurent pas une dérive mais un TC changé (caméra
+// recalée, autre réglage) : on ne répartit pas l'écart.
+const SAUT_MAX_S = 2;
+
+// TC (images, fractionnaire) à l'heure `t`, en tenant compte de toutes les synchros :
+// - avant la première synchro : la première (un marqueur posé avant la synchro a un TC) ;
+// - entre deux synchros mesurées : l'écart constaté par la seconde est réparti linéairement
+//   (dérive de l'horloge de la caméra) ;
+// - après la dernière : la dernière.
+function tcCorrige(syncs, t) {
+  if (!syncs.length) return null;
+  const s = [...syncs].sort((a, b) => a.t - b.t);
+  if (t <= s[0].t) return tcA(s[0], t);
+  for (let i = 0; i < s.length - 1; i++) {
+    const a = s[i];
+    const b = s[i + 1];
+    if (t >= b.t) continue;
+    const base = tcA(a, t);
+    if (a.source === "heure" || b.source === "heure" || a.base !== b.base) return base;
+    const e = ecart(a, b);
+    if (Math.abs(e) > SAUT_MAX_S * a.base) return base;
+    return modulo(base + (e * (t - a.t)) / (b.t - a.t), jour(a.base));
+  }
+  return tcA(s[s.length - 1], t);
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { cadence, lireTc, ecrireTc, tcA, ancreHeureDuJour, ancrePhoto, ecart };
+  module.exports = {
+    cadence, lireTc, ecrireTc, tcA, ancreHeureDuJour, ancrePhoto, ecart, ancreLtc, tcCorrige,
+  };
 }

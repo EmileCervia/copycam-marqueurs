@@ -43,3 +43,10 @@ button.danger { border-color: #a33; color: #f88; }
   font: 700 15vw ui-monospace, Menlo, Consolas, monospace; }
 hr { border: 0; border-top: 1px solid #333; margin: 16px 0; }
 h3 { font-size: 15px; color: #bbb; }
+.puces { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.puce { border-radius: 20px; padding: 8px 16px; opacity: 0.5; }
+.puce.active { opacity: 1; border-color: #4af; color: #fff; background: #1d3a52; }
+.boutons button.plage { outline: 4px solid #fff; filter: brightness(0.8); }
+.video .zone { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.resultat { background: #1a1a1a; border-radius: 8px; padding: 10px; margin: 8px 0; }
+.resultat canvas { max-width: 100%; display: block; margin: 0 auto 6px; background: #fff; }
