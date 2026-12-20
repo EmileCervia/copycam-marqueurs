@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
+body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+header { position: sticky; top: 0; background: #111; padding: 8px 12px; text-align: center;
+  border-bottom: 1px solid #333; z-index: 2; }
+.tc { font: 600 44px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1px; }
+.etat { font-size: 13px; color: #aaa; }
+.etat.ok { color: #6c6; }
+.etat.attention { color: #fb4; }
+nav { display: flex; border-bottom: 1px solid #333; }
+nav button { flex: 1; background: none; border: 0; color: #aaa; padding: 12px 4px; font-size: 15px; }
+nav button.actif { color: #fff; border-bottom: 2px solid #4af; }
+main { padding: 12px; }
+.onglet { display: none; }
+.onglet.actif { display: block; }
+.boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.boutons button { height: 110px; font-size: 20px; font-weight: 600; border: 0; border-radius: 14px;
+  color: #111; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.boutons button:active { filter: brightness(0.7); }
+.ligne { display: flex; gap: 8px; margin: 8px 0; }
+.ligne > * { flex: 1; }
+.ligne > button { flex: 0 0 auto; }
+input, select { width: 100%; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #444;
+  background: #222; color: #eee; }
+label { display: block; margin: 12px 0; color: #bbb; font-size: 14px; }
+label.case { display: flex; gap: 8px; align-items: flex-start; }
+label.case input { width: auto; margin-top: 3px; }
+button { padding: 10px 14px; font-size: 16px; border-radius: 8px; border: 1px solid #555;
+  background: #2a2a2a; color: #eee; }
+button:disabled { opacity: 0.4; }
+button.danger { border-color: #a33; color: #f88; }
+.liste { padding-left: 24px; font-size: 14px; }
+.liste li { margin: 4px 0; }
+.liste .t { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 6px; }
+.aide { color: #999; font-size: 14px; }
+.video { position: relative; background: #000; border-radius: 8px; overflow: hidden; }
+.video video, .video canvas { width: 100%; display: block; }
+.flash { position: fixed; inset: 0; background: #fff; color: #000; z-index: 10; display: flex;
+  align-items: center; justify-content: center;
+  font: 700 15vw ui-monospace, Menlo, Consolas, monospace; }
+hr { border: 0; border-top: 1px solid #333; margin: 16px 0; }
+h3 { font-size: 15px; color: #bbb; }
