@@ -1,4 +1,6 @@
 * { box-sizing: border-box; }
+/* sans ça, un display: flex/block l'emporte sur l'attribut hidden (le flash couvrait tout) */
+[hidden] { display: none !important; }
 html, body { margin: 0; background: #111; color: #eee; font: 16px system-ui, sans-serif; }
 body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 header { position: sticky; top: 0; background: #111; padding: 8px 12px; text-align: center;
@@ -18,7 +20,7 @@ main { padding: 12px; }
   color: #111; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .boutons button:active { filter: brightness(0.7); }
 .ligne { display: flex; gap: 8px; margin: 8px 0; }
-.ligne > * { flex: 1; }
+.ligne > * { flex: 1; min-width: 0; }
 .ligne > button { flex: 0 0 auto; }
 input, select { width: 100%; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #444;
   background: #222; color: #eee; }

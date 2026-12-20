@@ -1,5 +1,5 @@
 // Mode hors ligne : tous les fichiers de la page en cache, servis même sans réseau.
-const CACHE = "copycam-marqueurs-proto-1";
+const CACHE = "copycam-marqueurs-proto-2";
 const FICHIERS = ["./", "index.html", "style.css", "tc.js", "app.js", "manifest.webmanifest",
   "icone.svg"];
 

@@ -1,7 +1,7 @@
 // CopyCam Marqueurs — prototype. Les calculs de TC sont dans tc.js.
 "use strict";
 
-const VERSION = "proto-1";
+const VERSION = "proto-2";
 const CLE = "copycam-marqueurs.v1";
 const COULEURS = ["#5c5", "#fd4", "#f94", "#f55", "#6bf", "#c8f"];
 const BOUTONS_DEFAUT = "Bonne prise, Moment, À revoir, Coupe";
