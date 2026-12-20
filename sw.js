@@ -1,5 +1,5 @@
 // Mode hors ligne : tous les fichiers de la page en cache, servis même sans réseau.
-const CACHE = "copycam-marqueurs-proto-2";
+const CACHE = "copycam-marqueurs-proto-3";
 const FICHIERS = ["./", "index.html", "style.css", "tc.js", "app.js", "manifest.webmanifest",
   "icone.svg"];
 
@@ -15,13 +15,17 @@ self.addEventListener("activate", (e) => {
 });
 
 // Réseau d'abord (pour recevoir les mises à jour du prototype), cache si hors ligne.
+// « no-cache » : toujours redemander au serveur s'il y a du nouveau, jamais une vieille copie
+// gardée par le navigateur (GitHub Pages autorise 10 minutes).
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: "no-cache" })
       .then((r) => {
-        const copie = r.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copie));
+        if (r.ok) {
+          const copie = r.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copie));
+        }
         return r;
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true })),
