@@ -6,6 +6,10 @@ let flux = null;
 let derniereImage = null; // { perf, methode } de la dernière image vidéo reçue
 let enAttente = null; // image figée (photo + saisie), en attente du TC tapé
 let traceZone = false;
+let zoomAppareil = null; // { min, max, step } si le navigateur pilote le zoom de la caméra
+
+const ZOOM_AFFICHAGE_MAX = 4; // zoom d'affichage (iPhone…) : l'image 4K agrandie à l'écran
+const CHIFFRES_MIN_PX = 20; // en dessous, la lecture automatique devient incertaine
 
 // Heure du téléphone (ms) d'une image vidéo, latence réglée déduite.
 function heureImage(img) {
@@ -19,7 +23,11 @@ async function ouvrirCamera() {
   }
   try {
     flux = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, frameRate: { ideal: 30 } },
+      // résolution maximale (4K si possible) : les chiffres de l'afficheur gagnent des pixels
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 30 },
+      },
       audio: false,
     });
   } catch (e) {
@@ -40,6 +48,7 @@ async function ouvrirCamera() {
     };
     v.requestVideoFrameCallback(suivre);
   }
+  preparerZoom();
   majBoutonsCamera();
   dessinerZone();
 }
@@ -49,7 +58,72 @@ function arreterCamera() {
   flux = null;
   derniereImage = null;
   traceZone = false;
+  appliquerZoomAffichage(1);
+  $("zoom-ligne").hidden = true;
+  $("cam-info").textContent = "";
   majBoutonsCamera();
+}
+
+// --- Zoom : celui de la caméra si le navigateur le pilote (Chrome Android), sinon un zoom
+// d'affichage (l'image reste lue à sa pleine résolution ; il aide à viser et à tracer la zone)
+function preparerZoom() {
+  const piste = flux.getVideoTracks()[0];
+  const cap = piste.getCapabilities ? piste.getCapabilities() : {};
+  zoomAppareil = cap.zoom && cap.zoom.max > cap.zoom.min ? cap.zoom : null;
+  const r = $("zoom");
+  if (zoomAppareil) {
+    r.min = zoomAppareil.min;
+    r.max = zoomAppareil.max;
+    r.step = zoomAppareil.step || 0.1;
+    r.value = (piste.getSettings().zoom ?? zoomAppareil.min);
+  } else {
+    r.min = 1;
+    r.max = ZOOM_AFFICHAGE_MAX;
+    r.step = 0.1;
+    r.value = 1;
+  }
+  $("zoom-ligne").hidden = false;
+  majZoomTexte();
+  majInfoCamera();
+}
+
+async function changerZoom() {
+  const z = Number($("zoom").value);
+  if (zoomAppareil && flux) {
+    try {
+      await flux.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: z }] });
+    } catch (_) { /* zoom refusé : on garde le précédent */ }
+  } else {
+    appliquerZoomAffichage(z);
+  }
+  majZoomTexte();
+}
+
+function appliquerZoomAffichage(z) {
+  // même agrandissement pour l'image, l'image figée et le tracé de la zone : les coordonnées
+  // de la zone (rapportées au rectangle affiché) restent justes
+  for (const id of ["video", "fige", "zone"]) {
+    $(id).style.transform = z > 1 ? `scale(${z})` : "";
+  }
+}
+
+function majZoomTexte() {
+  const z = Number($("zoom").value);
+  $("zoom-texte").textContent = `×${z.toFixed(1)}` + (zoomAppareil ? "" : " (affichage)");
+}
+
+// Résolution obtenue et hauteur des chiffres dans la zone, en pixels de l'image
+function majInfoCamera() {
+  const v = $("video");
+  if (!flux || !v.videoWidth) return;
+  let texte = `Image ${v.videoWidth}×${v.videoHeight}`;
+  texte += zoomAppareil ? " · zoom de la caméra" : " · zoom d'affichage";
+  if (etat.zone) {
+    const px = Math.round(etat.zone.h * v.videoHeight);
+    texte += ` · zone : ${px} px de haut`;
+    if (px < CHIFFRES_MIN_PX) texte += " — chiffres petits : zoome ou rapproche-toi";
+  }
+  $("cam-info").textContent = texte;
 }
 
 function afficherVideo() {
@@ -130,7 +204,7 @@ function lierZone() {
   c.addEventListener("pointerdown", (ev) => {
     if (!traceZone) return;
     ev.preventDefault();
-    c.setPointerCapture(ev.pointerId);
+    try { c.setPointerCapture(ev.pointerId); } catch (_) { /* pointeur déjà relâché */ }
     depart = point(ev);
   });
   c.addEventListener("pointermove", (ev) => {
@@ -150,6 +224,7 @@ function lierZone() {
     sauver();
     dessinerZone();
     majBoutonsCamera();
+    majInfoCamera();
   });
   window.addEventListener("resize", dessinerZone);
 }
@@ -355,6 +430,8 @@ $("definir-zone").addEventListener("click", () => {
   majBoutonsCamera();
 });
 $("lire-auto").addEventListener("click", lireAuto);
+$("zoom").addEventListener("input", changerZoom);
+$("video").addEventListener("resize", majInfoCamera); // résolution connue ou changée
 $("auto-valider").addEventListener("click", () => {
   if (!resultatAuto) return;
   ajouterSync(resultatAuto);

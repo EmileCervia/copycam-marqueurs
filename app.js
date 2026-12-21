@@ -2,7 +2,7 @@
 // caméra : synchro.js ; LTC au micro : micro.js.
 "use strict";
 
-const VERSION = "proto-4";
+const VERSION = "proto-5";
 const CLE = "copycam-marqueurs.v1";
 const COULEURS = ["#5c5", "#fd4", "#f94", "#f55", "#6bf", "#c8f"];
 const BOUTONS_DEFAUT = "Bonne prise, Moment, À revoir, Coupe";

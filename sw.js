@@ -1,5 +1,5 @@
 // Mode hors ligne : tous les fichiers de la page en cache, servis même sans réseau.
-const CACHE = "copycam-marqueurs-proto-4";
+const CACHE = "copycam-marqueurs-proto-5";
 // Les fichiers de la lecture automatique (~15 Mo) sont mis en cache à leur première utilisation.
 const FICHIERS = ["./", "index.html", "style.css", "tc.js", "ltc.js", "lecture.js", "app.js",
   "synchro.js", "micro.js", "ltc-worklet.js", "manifest.webmanifest", "icone.svg",
